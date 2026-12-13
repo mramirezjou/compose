@@ -1,41 +1,62 @@
 package cat.dam.andy.app.ui.screens.shared
+
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import cat.dam.andy.app.ui.navigation.NavigationConstants.LAYOUT_COUNT
+import androidx.navigation.compose.currentBackStackEntryAsState
+import cat.dam.andy.app.ui.navigation.NavigationConstants
+import cat.dam.andy.app.ui.theme.Blue
+import cat.dam.andy.app.ui.theme.Gray
+import cat.dam.andy.app.ui.theme.White
+
+private data class NavItem(val route: String, val label: String)
+
+private val navItems = listOf(
+    NavItem(NavigationConstants.EXERCICI_6, "Ex 6: Calculadora"),
+    NavItem(NavigationConstants.EXERCICI_23, "Ex 23: Scaffold")
+)
 
 @Composable
-fun TopMenu(navController: NavHostController, selectedButton: MutableState<Int>) {
+fun TopMenu(navController: NavHostController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: NavigationConstants.EXERCICI_6
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.Gray)
+            .background(Gray)
             .padding(8.dp),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
-        (1..LAYOUT_COUNT).forEach { index ->
+        navItems.forEach { item ->
+            val isSelected = currentRoute == item.route
             Button(
                 onClick = {
-                    navController.navigate("layout$index") {
+                    navController.navigate(item.route) {
                         popUpTo(navController.graph.startDestinationId) { saveState = true }
                         launchSingleTop = true
                         restoreState = true
                     }
-                    selectedButton.value = index
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedButton.value == index) Color.Blue else Color.LightGray
+                    containerColor = if (isSelected) Blue else Color.LightGray,
+                    contentColor = if (isSelected) White else Color.Black
                 ),
                 shape = RoundedCornerShape(50)
             ) {
-                Text("L$index")
+                Text(item.label)
             }
         }
     }
